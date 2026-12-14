@@ -1,0 +1,12 @@
+{
+ "od": {
+  "median_dd": 0.044,
+  "mean_dd": 0.052,
+  "within_0.5dd": 1.0
+ },
+ "fovea": {
+  "median_dd": 0.128,
+  "mean_dd": 0.146,
+  "within_0.5dd": 1.0
+ }
+}

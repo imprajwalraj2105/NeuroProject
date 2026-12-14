@@ -1,0 +1,8 @@
+segmentation-models-pytorch>=0.3.3
+albumentations>=1.4
+opencv-python
+numpy
+pandas
+pillow
+scikit-learn
+streamlit>=1.50

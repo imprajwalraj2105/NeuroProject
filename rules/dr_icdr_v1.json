@@ -1,0 +1,95 @@
+{
+  "name": "DR rulebook v1 (ICDR grading + DME + referral)",
+  "version": "1.0",
+  "domain": "diabetic retinopathy, single-field fundus photograph",
+  "sources": {
+    "ICDR": "Wilkinson C.P. et al., Proposed international clinical diabetic retinopathy and diabetic macular edema disease severity scales, Ophthalmology 2003",
+    "IDRiD-DME": "Porwal P. et al., IDRiD, Data 2018: DME risk 0 = no hard exudates, 1 = exudates outside 1 disc diameter of the macula centre, 2 = within"
+  },
+  "vocabulary": {
+    "entity_type": "lesion",
+    "class_attr": "class",
+    "classes": {"ma": "microaneurysms", "he": "haemorrhages", "ex": "hard exudates", "se": "soft exudates"},
+    "regions": {"q_ST": "superotemporal", "q_SN": "superonasal", "q_IN": "inferonasal", "q_IT": "inferotemporal"},
+    "zones": {"macula": "the macula (within 1 disc diameter of the fovea)"}
+  },
+  "params": {
+    "min_ma": {"value": 1, "about": "microaneurysms needed for mild DR; > 1 absorbs isolated false detections", "tune": [1, 2, 3, 4, 5, 6, 8]},
+    "min_other": {"value": 1, "about": "haemorrhages or hard exudates needed for 'more than microaneurysms only'", "tune": [1, 2, 3, 4, 5, 6, 8]},
+    "he_per_quadrant": {"value": 5, "about": "haemorrhages per quadrant for the 4-quadrant severe rule (ICDR: >20 on clinical exam; fewer are visible in one 45-degree field)", "tune": [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20]}
+  },
+  "outputs": {
+    "grade": {"select": "max", "default": 0,
+              "labels": {"0": "No DR", "1": "Mild NPDR", "2": "Moderate NPDR", "3": "Severe NPDR or PDR (sight-threatening)", "4": "Proliferative DR"}},
+    "dme": {"select": "max", "default": 0,
+            "labels": {"0": "No DME risk", "1": "DME risk: exudates outside the macula", "2": "DME risk: exudates within the macula"}},
+    "referable": {"select": "max", "default": 0,
+                  "labels": {"0": "Not referable: rescreen routinely", "1": "Referable: refer to an ophthalmologist"}}
+  },
+  "rules": [
+    {"id": "R1", "output": "grade", "value": 0, "name": "No DR",
+     "source": "ICDR: no abnormalities",
+     "all": [
+       {"fn": "count", "class": "ma", "op": "<", "value": "$min_ma", "text": "fewer than {target} microaneurysms ({value} found)"},
+       {"fn": "count", "class": "he", "op": "<", "value": "$min_other", "text": "no significant haemorrhages ({value} found)"},
+       {"fn": "count", "class": "ex", "op": "<", "value": "$min_other", "text": "no significant hard exudates ({value} found)"},
+       {"fn": "count", "class": "se", "op": "==", "value": 0, "text": "no soft exudates"}]},
+
+    {"id": "R2", "output": "grade", "value": 1, "name": "Mild NPDR",
+     "source": "ICDR: microaneurysms only",
+     "all": [
+       {"fn": "count", "class": "ma", "op": ">=", "value": "$min_ma", "text": "{value} microaneurysms found (needs {target})"},
+       {"fn": "count", "class": "he", "op": "<", "value": "$min_other", "text": "no significant haemorrhages ({value} found)"},
+       {"fn": "count", "class": "ex", "op": "<", "value": "$min_other", "text": "no significant hard exudates ({value} found)"},
+       {"fn": "count", "class": "se", "op": "==", "value": 0, "text": "no soft exudates"}]},
+
+    {"id": "R3", "output": "grade", "value": 2, "name": "Moderate NPDR",
+     "source": "ICDR: more than just microaneurysms but less than severe",
+     "any": [
+       {"fn": "count", "class": "he", "op": ">=", "value": "$min_other", "text": "{value} haemorrhages found (needs {target})"},
+       {"fn": "count", "class": "ex", "op": ">=", "value": "$min_other", "text": "{value} hard exudates found (needs {target})"},
+       {"fn": "count", "class": "se", "op": ">=", "value": 1, "text": "{value} soft exudates found"}]},
+
+    {"id": "R4", "output": "grade", "value": 3, "name": "Severe NPDR (4-quadrant haemorrhage rule)",
+     "source": "ICDR 4-2-1 rule, haemorrhage part: extensive intraretinal haemorrhages in all 4 quadrants",
+     "all": [
+       {"fn": "n_regions", "class": "he", "min": "$he_per_quadrant", "op": ">=", "value": 4,
+        "text": "{value} of 4 quadrants have at least {min} haemorrhages (needs {target})"}]},
+
+    {"id": "R5", "output": "grade", "value": 3, "name": "Severe NPDR (venous beading / IRMA)",
+     "source": "ICDR 4-2-1 rule: venous beading in 2+ quadrants or IRMA in 1+ quadrant",
+     "enabled": false, "disabled_reason": "venous beading and IRMA are not perceived (no labels without FGADR)",
+     "any": [
+       {"fn": "n_regions", "class": "vb", "min": 1, "op": ">=", "value": 2, "text": "venous beading in {value} quadrants"},
+       {"fn": "n_regions", "class": "irma", "min": 1, "op": ">=", "value": 1, "text": "IRMA in {value} quadrants"}]},
+
+    {"id": "R6", "output": "grade", "value": 4, "name": "Proliferative DR",
+     "source": "ICDR: neovascularization or vitreous / pre-retinal haemorrhage",
+     "enabled": false, "disabled_reason": "neovascularization is not perceived; Grade 3 therefore covers Grades 3 and 4",
+     "any": [
+       {"fn": "count", "class": "nv", "op": ">=", "value": 1, "text": "neovascularization found"}]},
+
+    {"id": "R7", "output": "dme", "value": 0, "name": "No DME risk",
+     "source": "IDRiD DME grade 0",
+     "all": [
+       {"fn": "count", "class": "ex", "op": "<", "value": "$min_other", "text": "no significant hard exudates ({value} found)"}]},
+
+    {"id": "R8", "output": "dme", "value": 1, "name": "DME risk, exudates outside the macula",
+     "source": "IDRiD DME grade 1",
+     "all": [
+       {"fn": "count", "class": "ex", "op": ">=", "value": "$min_other", "text": "{value} hard exudates found"},
+       {"fn": "count", "class": "ex", "zone": "macula", "op": "==", "value": 0, "text": "none of them within the macula"}]},
+
+    {"id": "R9", "output": "dme", "value": 2, "name": "DME risk, exudates within the macula",
+     "source": "IDRiD DME grade 2 / ICDR clinically significant macular edema",
+     "all": [
+       {"fn": "count", "class": "ex", "zone": "macula", "op": ">=", "value": 1,
+        "text": "{value} hard exudates lie within 1 disc diameter of the fovea"}]},
+
+    {"id": "R10", "output": "referable", "value": 1, "name": "Referable disease",
+     "source": "Screening convention: moderate DR or worse, or macular edema involving the macula",
+     "any": [
+       {"fn": "output", "name": "grade", "op": ">=", "value": 2, "text": "DR grade is {value} (moderate or worse)"},
+       {"fn": "output", "name": "dme", "op": ">=", "value": 2, "text": "exudates threaten the macula (DME {value})"}]}
+  ]
+}

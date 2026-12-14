@@ -1,0 +1,8 @@
+{
+ "n": 40,
+ "fovea_from_gt_od_err_dd_median": 0.22499262510178686,
+ "fovea_err_dd_mean": 0.24452703728911063,
+ "fovea_within_0.5dd": 0.975,
+ "od_heuristic_err_dd_median": 0.19721689003543913,
+ "od_within_0.5dd": 0.975
+}
