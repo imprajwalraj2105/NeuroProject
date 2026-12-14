@@ -1,7 +1,50 @@
+# ---------- datasets (large, licensed: download separately, see README section 6) ----------
 data/
+
+# ---------- generated outputs ----------
+# keep only the evaluation results (small JSON files); everything else is reproducible
 outputs/*
 !outputs/metrics/
-__pycache__/
-*.pyc
+!outputs/metrics/**
+
+# model weights and large binaries
 *.pt
-.streamlit/
+*.pth
+*.ckpt
+*.onnx
+*.npy
+*.npz
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---------- environments and secrets ----------
+.env
+.venv/
+venv/
+env/
+*.key
+kaggle.json
+
+# ---------- tools ----------
+.streamlit/secrets.toml
+wandb/
+mlruns/
+lightning_logs/
+*.log
+
+# ---------- editors and OS ----------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
