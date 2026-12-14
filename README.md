@@ -202,7 +202,27 @@ data/
 
 Grade distribution over all three datasets: 0: 8,239 · 1: 1,025 · 2: 5,644 · 3: 522 · 4: 1,270.
 
-**Sources:** IDRiD (IEEE DataPort) · APTOS 2019 (Kaggle: `kaggle competitions download -c aptos2019-blindness-detection`) · DDR (github.com/nkicsl/DDR-dataset). **Planned:** DDR lesion-segmentation subset (oracle test) and FGADR (IRMA / neovascularization labels, access by request).
+### Download links
+
+**Used now**
+
+| Dataset | Where to get it | How |
+|---|---|---|
+| **IDRiD** | [IEEE DataPort (DOI 10.21227/H25W98)](https://doi.org/10.21227/H25W98) · [challenge page](https://idrid.grand-challenge.org/Data/) | Free IEEE account; log in, then use "Dataset Files" to download parts A, B and C. Licence CC-BY 4.0 |
+| **APTOS 2019** | [Kaggle: APTOS 2019 Blindness Detection](https://www.kaggle.com/competitions/aptos2019-blindness-detection) | Kaggle account; accept the competition rules, then `kaggle competitions download -c aptos2019-blindness-detection` |
+| **DDR** | [github.com/nkicsl/DDR-dataset](https://github.com/nkicsl/DDR-dataset) | Google Drive or Baidu Drive links in the repository README. The `DR_grading` part is used now; the lesion-segmentation part is planned |
+
+**Planned**
+
+| Dataset | Where to get it | Why |
+|---|---|---|
+| **DDR lesion-segmentation subset** (757 images) | Same [DDR repository](https://github.com/nkicsl/DDR-dataset) download (the lesion-segmentation part) | Oracle test: rules on true lesions |
+| **FGADR** (1,842 Seg-set + 1,000 Grade-set) | [csyizhou.github.io/FGADR](https://csyizhou.github.io/FGADR) | Request access from the authors; non-commercial research only. The Seg-set has both lesion masks (incl. IRMA, neovascularization) and grades, so it enables Grade 3 vs 4 rules and the oracle test |
+| **BRSET** (optional, clinical data) | [PhysioNet: BRSET](https://physionet.org/content/brazilian-ophthalmological/) | PhysioNet credentialing (CITI course + data-use agreement); age, sex, diabetes duration, insulin use |
+| **mBRSET** (optional) | [PhysioNet: mBRSET](https://physionet.org/content/mbrset/) | Same credentialing; handheld-camera images with clinical fields |
+| **CLEVR** (generality demo) | [cs.stanford.edu/people/jcjohns/clevr](https://cs.stanford.edu/people/jcjohns/clevr/) | Direct download; includes ground-truth scene graphs for train and val images |
+
+Check each dataset's licence and citation requirements on its own page before publishing results.
 
 ## 7. Running the pipeline
 
@@ -353,7 +373,7 @@ Planned for Phase 2: concept-intervention faithfulness, lesion-removal tests aga
 
 * **Grades 3 and 4 cannot be separated** by rules: venous beading, IRMA and neovascularization are not perceived. Grade 3 currently means "severe or proliferative". FGADR labels would remove this limitation.
 * **ICDR thresholds were defined for clinical examination**, not a single 45° photograph; the haemorrhage-per-quadrant threshold is a tuned parameter, and its sensitivity will be reported.
-* **No image here has both lesion masks and a DR grade,** so the oracle test needs the DDR lesion subset or FGADR.
+* **No image here has both lesion masks and a DR grade,** so the oracle test needs the DDR lesion subset or the FGADR Seg-set (which has both).
 * **Soft exudates are rare** (about 1.5 per image) and the weakest concept; no rule depends on them alone.
 * The segmenter is trained on **54 images**; performance on other cameras (APTOS, DDR) is still to be measured.
 
